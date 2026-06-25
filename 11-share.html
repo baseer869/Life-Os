@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Share A Lesson</title>
+<style>
+  :root {
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+  }
+
+  .device { width: 393px; height: 852px; max-height: calc(100vh - 32px); background: var(--bg); border-radius: 54px; border: 1px solid rgba(22,51,0,0.06); box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9; position: relative; overflow: hidden; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50; }
+
+  .statusbar { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 34px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none; }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  /* Sticky header */
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 54px 20px 14px; background: linear-gradient(var(--bg) 72%, rgba(246,247,243,0)); }
+  .nav-row { display: flex; align-items: center; gap: 14px; }
+  .back { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s ease; box-shadow: var(--shadow); }
+  .back:active { transform: scale(0.92); }
+  .htitle { flex: 1; }
+  .htitle .t { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .htitle .s { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 122px 20px 200px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  .label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin: 22px 2px 11px; display: block; }
+  .label:first-child { margin-top: 0; }
+
+  .card { padding: 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); animation: rise .5s ease both; }
+  .ai-badge { font-size: 10px; font-weight: 800; color: var(--ink); background: var(--accent); padding: 4px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+  .ai-badge .s { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+
+  /* Source reflection */
+  .src-head { display: flex; align-items: center; justify-content: space-between; }
+  .src-head .st { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); }
+  .src-moment { font-size: 16px; font-weight: 800; margin-top: 10px; letter-spacing: -0.01em; }
+  .src-reflection { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin-top: 8px; font-weight: 500; padding: 12px 14px; border-radius: 13px; background: var(--bg); border: 1px solid var(--line); }
+
+  /* Privacy protection */
+  .protect { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 16px 18px; border-radius: var(--radius-md); background: linear-gradient(135deg, #eafbe0, #d6f7c4); border: 1px solid var(--accent-tint-2); animation: rise .5s .05s ease both; }
+  .protect .lock { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(140deg, #2f6b00, #163300); display: grid; place-items: center; flex: 0 0 46px; box-shadow: 0 6px 16px rgba(22,51,0,0.25); position: relative; }
+  .protect .lock .body { width: 22px; height: 17px; border-radius: 5px; background: var(--accent); }
+  .protect .lock .shackle { position: absolute; top: 11px; width: 13px; height: 13px; border: 3px solid var(--accent); border-bottom: none; border-radius: 7px 7px 0 0; }
+  .protect .pt { font-size: 13.5px; font-weight: 800; }
+  .protect .pd { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; line-height: 1.45; font-weight: 600; }
+
+  /* Shareable lesson textarea */
+  .lesson-field { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-md); box-shadow: 0 2px 8px rgba(22,51,0,0.03); transition: border-color .2s ease, box-shadow .2s ease; }
+  .lesson-field:focus-within { border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(159,232,112,0.4); }
+  .lesson-field textarea { width: 100%; border: none; background: transparent; outline: none; resize: none; font-family: inherit; font-size: 15px; line-height: 1.6; padding: 16px; min-height: 110px; color: var(--ink); font-weight: 500; }
+  .lesson-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 13px; }
+  .lesson-foot .hint { font-size: 11px; color: var(--muted); }
+  .lesson-foot .cnt { font-size: 11px; color: var(--faint); font-weight: 700; }
+
+  /* Content type selector */
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; animation: rise .5s .08s ease both; }
+  .type { display: flex; align-items: center; gap: 11px; padding: 14px; border-radius: var(--radius-md); background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; box-shadow: 0 2px 8px rgba(22,51,0,0.03); transition: transform .18s ease, border-color .2s ease, box-shadow .25s ease, background .2s ease; }
+  .type:active { transform: scale(0.96); }
+  .type .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); display: grid; place-items: center; font-size: 17px; flex: 0 0 36px; }
+  .type .tn { font-size: 13px; font-weight: 750; }
+  .type.active { border-color: var(--accent-strong); background: linear-gradient(180deg, #fff, var(--accent-tint)); box-shadow: 0 0 0 3px rgba(159,232,112,0.45); }
+  .type.active .ti { background: var(--accent); border: none; }
+
+  /* Visibility */
+  .visibility { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; animation: rise .5s .1s ease both; }
+  .vis { display: flex; align-items: center; gap: 11px; padding: 15px; border-radius: var(--radius-md); background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; transition: transform .18s ease, border-color .2s ease, box-shadow .25s ease, background .2s ease; }
+  .vis:active { transform: scale(0.96); }
+  .vis .ve { font-size: 20px; }
+  .vis .vn { font-size: 13.5px; font-weight: 750; }
+  .vis .vd { font-size: 10.5px; color: var(--muted); margin-top: 1px; font-weight: 600; }
+  .vis.active { border-color: var(--accent-strong); background: linear-gradient(180deg, #fff, var(--accent-tint)); box-shadow: 0 0 0 3px rgba(159,232,112,0.45); }
+
+  /* Feed preview */
+  .preview { padding: 18px; border-radius: var(--radius-lg); background: linear-gradient(155deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); animation: rise .5s .12s ease both; }
+  .preview .plabel { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #9ec77f; }
+  .preview .pcard { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); }
+  .preview .ph { display: flex; align-items: center; gap: 10px; }
+  .preview .pa { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 14px; font-weight: 800; flex: 0 0 38px; }
+  .preview .pn { font-size: 13.5px; font-weight: 800; color: #fff; }
+  .preview .pmeta { font-size: 10.5px; color: #9ec77f; margin-top: 1px; font-weight: 600; }
+  .preview .ptype { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); background: var(--accent); padding: 4px 9px; border-radius: 999px; margin-top: 12px; }
+  .preview .pbody { font-size: 13.5px; line-height: 1.5; color: #eafbe0; margin-top: 10px; font-weight: 500; }
+  .preview .ptags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .preview .ptag { font-size: 10.5px; font-weight: 700; color: var(--ink); background: var(--accent); padding: 4px 9px; border-radius: 999px; }
+  .preview .peng { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 700; color: #b9d9a4; }
+
+  /* Growth tags */
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; animation: rise .5s .14s ease both; }
+  .chip { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface); border: 1.5px solid var(--line); padding: 9px 14px; border-radius: 999px; cursor: pointer; transition: transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease; }
+  .chip:active { transform: scale(0.95); }
+  .chip.active { color: var(--ink); background: var(--accent); border-color: var(--accent-strong); }
+
+  /* Benefits */
+  .benefits { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .benefit { display: flex; align-items: center; gap: 9px; padding: 12px 13px; border-radius: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .benefit .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 11px; font-weight: 900; flex: 0 0 20px; }
+  .benefit .bt { font-size: 12px; font-weight: 700; }
+
+  /* Action bar */
+  .action-bar { position: absolute; bottom: 76px; left: 0; right: 0; z-index: 25; padding: 14px 20px 12px; background: linear-gradient(rgba(246,247,243,0), var(--bg) 40%); }
+  .btn-primary { width: 100%; border: none; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; padding: 17px; border-radius: 16px; cursor: pointer; color: var(--ink); background: var(--accent); box-shadow: 0 12px 26px rgba(159,232,112,0.55); transition: transform .15s ease, box-shadow .25s ease, filter .2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 16px 32px rgba(159,232,112,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary { width: 100%; margin-top: 10px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800; padding: 13px; border-radius: 14px; cursor: pointer; transition: background .2s ease; }
+  .btn-secondary:hover { background: var(--surface); }
+
+  /* Bottom nav */
+  .nav { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 36px); background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 14px 36px rgba(22,51,0,0.16); display: flex; justify-content: space-around; align-items: center; padding: 9px 8px; z-index: 30; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; cursor: pointer; color: var(--faint); transition: color .2s ease; }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item .nl { font-size: 9.5px; font-weight: 700; }
+  .nav-item.active { color: var(--ink); }
+  .nav-item.fab { flex: 0 0 auto; }
+  .nav-item.fab .fab-btn { width: 50px; height: 50px; border-radius: 17px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(159,232,112,0.6); margin-top: -22px; transition: transform .15s ease; }
+  .nav-item.fab .fab-btn:active { transform: scale(0.92); }
+  .nav-item.fab .nl { color: var(--ink); margin-top: 2px; }
+
+  /* Success overlay */
+  .success-overlay { position: absolute; inset: 0; z-index: 60; background: rgba(22,51,0,0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 30px; }
+  .success-overlay.show { display: flex; animation: fade .3s ease both; }
+  .success-card { width: 100%; background: var(--surface); border-radius: 28px; padding: 30px 24px; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,0.4); animation: pop .45s cubic-bezier(.34,1.56,.64,1) both; }
+  .success-ic { width: 78px; height: 78px; margin: 0 auto; border-radius: 50%; background: linear-gradient(140deg, #2f6b00, #163300); display: grid; place-items: center; box-shadow: 0 0 0 8px rgba(159,232,112,0.25); }
+  .success-ic .ck { width: 34px; height: 34px; }
+  .success-card h2 { font-size: 21px; font-weight: 800; margin-top: 18px; letter-spacing: -0.02em; }
+  .success-card p { font-size: 13.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; font-weight: 500; }
+  .success-card .sbtn { width: 100%; margin-top: 22px; border: none; font-family: inherit; font-size: 15px; font-weight: 800; padding: 15px; border-radius: 15px; cursor: pointer; color: var(--ink); background: var(--accent); box-shadow: 0 10px 24px rgba(159,232,112,0.55); transition: transform .15s ease; }
+  .success-card .sbtn:active { transform: scale(0.97); }
+  .confetti { position: absolute; width: 9px; height: 9px; border-radius: 2px; opacity: 0; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+  @keyframes fall { 0% { opacity: 1; transform: translateY(-10px) rotate(0); } 100% { opacity: 0; transform: translateY(260px) rotate(360deg); } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div class="topbar">
+      <div class="nav-row">
+        <div class="back" onclick="history.back()" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#163300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="htitle">
+          <div class="t">Share A Lesson</div>
+          <div class="s">Share growth, not private moments</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Source reflection -->
+      <span class="label">Reflection Source</span>
+      <div class="card">
+        <div class="src-head">
+          <span class="st">Reflection Source</span>
+          <span class="ai-badge"><span class="s"></span> AI Generated</span>
+        </div>
+        <div class="src-moment">Project Presentation</div>
+        <div class="src-reflection">You tend to gain confidence after taking action. Anxiety decreases significantly once you begin.</div>
+      </div>
+
+      <!-- Privacy protection -->
+      <div class="protect">
+        <div class="lock"><div class="shackle"></div><div class="body"></div></div>
+        <div>
+          <div class="pt">Protected By Design</div>
+          <div class="pd">Your original journal entry stays private. Only the content below will be shared.</div>
+        </div>
+      </div>
+
+      <!-- Shareable lesson -->
+      <span class="label">Lesson Learned</span>
+      <div class="lesson-field">
+        <textarea id="lessonInput" placeholder="Write the lesson you'd like to share…">I learned that confidence often comes after action, not before it. Waiting to feel ready may actually delay progress.</textarea>
+        <div class="lesson-foot">
+          <span class="hint">Share the takeaway, not the private details.</span>
+          <span class="cnt" id="charCount">0</span>
+        </div>
+      </div>
+
+      <!-- Content type -->
+      <span class="label">What are you sharing?</span>
+      <div class="types" id="types">
+        <div class="type active" data-type="Lesson Learned" data-emoji="📚"><div class="ti">📚</div><div class="tn">Lesson Learned</div></div>
+        <div class="type" data-type="Insight" data-emoji="🧠"><div class="ti">🧠</div><div class="tn">Insight</div></div>
+        <div class="type" data-type="Achievement" data-emoji="🏆"><div class="ti">🏆</div><div class="tn">Achievement</div></div>
+        <div class="type" data-type="Reflection" data-emoji="💡"><div class="ti">💡</div><div class="tn">Reflection</div></div>
+      </div>
+
+      <!-- Visibility -->
+      <span class="label">Who Can See This?</span>
+      <div class="visibility" id="visibility">
+        <div class="vis active" data-vis="Followers"><div class="ve">👥</div><div><div class="vn">Followers</div><div class="vd">People who follow you</div></div></div>
+        <div class="vis" data-vis="Public"><div class="ve">🌎</div><div><div class="vn">Public</div><div class="vd">Anyone on Life OS</div></div></div>
+      </div>
+
+      <!-- Feed preview -->
+      <span class="label">Feed Preview</span>
+      <div class="preview">
+        <span class="plabel">How it will appear in the feed</span>
+        <div class="pcard">
+          <div class="ph">
+            <div class="pa">A</div>
+            <div><div class="pn">Ahmed Khan</div><div class="pmeta" id="pvVisMeta">👥 Followers · just now</div></div>
+          </div>
+          <span class="ptype" id="pvType">📚 Lesson Learned</span>
+          <p class="pbody" id="pvBody">"I learned that confidence often comes after action, not before it. Waiting to feel ready may actually delay progress."</p>
+          <div class="ptags" id="pvTags"><span class="ptag">Business</span><span class="ptag">Mindset</span><span class="ptag">Learning</span></div>
+          <div class="peng"><span>❤️ 0</span><span>💬 0</span><span>🔖 0</span></div>
+        </div>
+      </div>
+
+      <!-- Growth tags -->
+      <span class="label">Related Growth Areas</span>
+      <div class="chips" id="chips">
+        <div class="chip active" data-tag="Business">🚀 Business</div>
+        <div class="chip active" data-tag="Mindset">🧠 Mindset</div>
+        <div class="chip active" data-tag="Learning">📚 Learning</div>
+        <div class="chip" data-tag="Fitness">💪 Fitness</div>
+        <div class="chip" data-tag="Relationships">❤️ Relationships</div>
+        <div class="chip" data-tag="Finance">💰 Finance</div>
+      </div>
+
+      <!-- Benefits -->
+      <span class="label">Why Share?</span>
+      <div class="card">
+        <div class="benefits">
+          <div class="benefit"><span class="tick">✓</span><span class="bt">Reinforces learning</span></div>
+          <div class="benefit"><span class="tick">✓</span><span class="bt">Creates accountability</span></div>
+          <div class="benefit"><span class="tick">✓</span><span class="bt">Helps others grow</span></div>
+          <div class="benefit"><span class="tick">✓</span><span class="bt">Builds connections</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn-primary" id="publish">
+        Publish Lesson
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+      <button class="btn-secondary" id="saveDraft">Save Draft</button>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="nav">
+      <div class="nav-item" data-go="04-home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span class="nl">Home</span>
+      </div>
+      <div class="nav-item" data-go="07-timeline.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 012-2h11l3 3v12.5a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 19.5z"/><path d="M8 8h6M8 12h8"/></svg>
+        <span class="nl">Timeline</span>
+      </div>
+      <div class="nav-item fab" data-go="05-capture.html">
+        <div class="fab-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <span class="nl">Capture</span>
+      </div>
+      <div class="nav-item" data-go="10-feed.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></svg>
+        <span class="nl">Feed</span>
+      </div>
+      <div class="nav-item" data-go="08-profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span class="nl">Profile</span>
+      </div>
+    </div>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-card">
+        <div class="success-ic">
+          <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#9fe870" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h2>Lesson Shared Successfully</h2>
+        <p>Your insight can now help others learn and grow.</p>
+        <button class="sbtn" id="viewFeed">View in Feed →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    function go(url){ setTimeout(() => { window.location.href = url; }, 180); }
+    function tap(el){ el.animate([{ transform: 'scale(0.97)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' }); }
+
+    const lessonInput = $('#lessonInput');
+    const charCount = $('#charCount');
+    const pvBody = $('#pvBody');
+    const pvType = $('#pvType');
+    const pvTags = $('#pvTags');
+    const pvVisMeta = $('#pvVisMeta');
+
+    function updateCount(){ charCount.textContent = lessonInput.value.length + ' chars'; }
+    updateCount();
+    lessonInput.addEventListener('input', () => {
+      updateCount();
+      pvBody.textContent = '"' + (lessonInput.value.trim() || 'Your shared lesson will appear here…') + '"';
+    });
+
+    // Content type
+    const types = $('#types');
+    types.addEventListener('click', e => {
+      const t = e.target.closest('.type'); if (!t) return;
+      types.querySelectorAll('.type').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      pvType.textContent = t.dataset.emoji + ' ' + t.dataset.type;
+    });
+
+    // Visibility
+    const visibility = $('#visibility');
+    visibility.addEventListener('click', e => {
+      const v = e.target.closest('.vis'); if (!v) return;
+      visibility.querySelectorAll('.vis').forEach(x => x.classList.remove('active'));
+      v.classList.add('active');
+      const icon = v.dataset.vis === 'Public' ? '🌎' : '👥';
+      pvVisMeta.textContent = icon + ' ' + v.dataset.vis + ' · just now';
+    });
+
+    // Tags
+    const chips = $('#chips');
+    chips.addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      c.classList.toggle('active');
+      const active = [...chips.querySelectorAll('.chip.active')].map(x => x.dataset.tag);
+      pvTags.innerHTML = active.map(t => `<span class="ptag">${t}</span>`).join('');
+    });
+
+    // Publish -> success overlay + confetti
+    $('#publish').addEventListener('click', function(){
+      tap(this);
+      const ov = $('#successOverlay');
+      ov.classList.add('show');
+      launchConfetti(ov.querySelector('.success-card'));
+    });
+    $('#viewFeed').addEventListener('click', () => go('10-feed.html'));
+    $('#saveDraft').addEventListener('click', function(){ tap(this); go('10-feed.html'); });
+
+    function launchConfetti(parent){
+      const colors = ['#9fe870', '#163300', '#2f6b00', '#d6f7c4'];
+      for (let i = 0; i < 24; i++){
+        const c = document.createElement('span');
+        c.className = 'confetti';
+        c.style.background = colors[i % colors.length];
+        c.style.left = (10 + Math.random() * 80) + '%';
+        c.style.top = '14%';
+        c.style.animation = `fall ${0.9 + Math.random()*0.8}s ${Math.random()*0.3}s ease-in forwards`;
+        parent.appendChild(c);
+        setTimeout(() => c.remove(), 2200);
+      }
+    }
+
+    // Nav
+    document.querySelectorAll('.nav-item[data-go]').forEach(item => item.addEventListener('click', () => go(item.dataset.go)));
+  </script>
+</body>
+</html>

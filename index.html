@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Life OS — Prototype</title>
+<style>
+  :root {
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1000px 520px at 85% -8%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(800px 440px at -8% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 48px 22px 64px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 52px; height: 52px; border-radius: 16px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(159,232,112,0.55); position: relative; }
+  .logo::before { content: ""; width: 19px; height: 19px; border-radius: 7px; border: 3px solid var(--ink); border-right-color: transparent; transform: rotate(-45deg); }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+  .sub { font-size: 14px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--accent-tint); border: 1px solid var(--accent-tint-2); padding: 7px 14px; border-radius: 999px; margin-top: 22px; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+
+  .cta-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; padding: 14px 22px; border-radius: 14px; cursor: pointer; text-decoration: none; transition: transform .15s ease, filter .2s ease, background .2s ease; }
+  .cta-primary { color: var(--ink); background: var(--accent); box-shadow: 0 12px 26px rgba(159,232,112,0.5); }
+  .cta-primary:hover { filter: brightness(1.04); }
+  .cta-primary:active { transform: scale(0.97); }
+  .cta-ghost { color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); }
+  .cta-ghost:hover { border-color: var(--ink); }
+
+  .section-label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; margin: 44px 2px 18px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  .card { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .25s ease, border-color .2s ease; }
+  .card:hover { transform: translateY(-4px); border-color: var(--ink); box-shadow: 0 18px 40px rgba(22,51,0,0.12); }
+  .thumb { height: 132px; background: linear-gradient(155deg, #163300, #224d06); display: grid; place-items: center; position: relative; }
+  .thumb .num { position: absolute; top: 12px; left: 14px; font-size: 12px; font-weight: 800; color: var(--ink); background: var(--accent); width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; }
+  .thumb .ico { font-size: 44px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3)); }
+  .meta { padding: 16px 18px; }
+  .meta .name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .meta .desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; font-weight: 500; }
+  .foot { margin-top: 50px; font-size: 12.5px; color: var(--faint); text-align: center; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"></div>
+      <div>
+        <h1>Life OS</h1>
+        <div class="sub">Private-first personal growth — interactive prototype</div>
+      </div>
+    </div>
+
+    <div class="pill"><span class="dot"></span> 11 screens · fully clickable flow</div>
+
+    <div class="cta-row">
+      <a class="cta cta-primary" href="01-welcome.html">▶ Start the full flow</a>
+      <a class="cta cta-ghost" href="04-home.html">Jump to Home</a>
+    </div>
+
+    <div class="section-label">Onboarding</div>
+    <div class="grid">
+      <a class="card" href="01-welcome.html"><div class="thumb"><span class="num">01</span><span class="ico">🌱</span></div><div class="meta"><div class="name">Welcome</div><div class="desc">Capture. Reflect. Grow.</div></div></a>
+      <a class="card" href="02-goals.html"><div class="thumb"><span class="num">02</span><span class="ico">🎯</span></div><div class="meta"><div class="name">Growth Goals</div><div class="desc">Select focus areas</div></div></a>
+      <a class="card" href="03-privacy.html"><div class="thumb"><span class="num">03</span><span class="ico">🛡️</span></div><div class="meta"><div class="name">Privacy Promise</div><div class="desc">Your life. Your privacy.</div></div></a>
+    </div>
+
+    <div class="section-label">Core App</div>
+    <div class="grid">
+      <a class="card" href="04-home.html"><div class="thumb"><span class="num">04</span><span class="ico">🏠</span></div><div class="meta"><div class="name">Home Dashboard</div><div class="desc">Daily prompt & snapshot</div></div></a>
+      <a class="card" href="05-capture.html"><div class="thumb"><span class="num">05</span><span class="ico">📝</span></div><div class="meta"><div class="name">Capture Moment</div><div class="desc">Log a life moment</div></div></a>
+      <a class="card" href="06-reflection.html"><div class="thumb"><span class="num">06</span><span class="ico">✨</span></div><div class="meta"><div class="name">AI Reflection</div><div class="desc">Insights from a moment</div></div></a>
+      <a class="card" href="07-timeline.html"><div class="thumb"><span class="num">07</span><span class="ico">🗂️</span></div><div class="meta"><div class="name">Timeline</div><div class="desc">Your growth history</div></div></a>
+      <a class="card" href="08-profile.html"><div class="thumb"><span class="num">08</span><span class="ico">👤</span></div><div class="meta"><div class="name">Profile</div><div class="desc">Who you're becoming</div></div></a>
+    </div>
+
+    <div class="section-label">Insights & Community</div>
+    <div class="grid">
+      <a class="card" href="09-weekly-report.html"><div class="thumb"><span class="num">09</span><span class="ico">📊</span></div><div class="meta"><div class="name">Weekly Report</div><div class="desc">Coach-style growth report</div></div></a>
+      <a class="card" href="10-feed.html"><div class="thumb"><span class="num">10</span><span class="ico">🌍</span></div><div class="meta"><div class="name">Growth Feed</div><div class="desc">Learn from others</div></div></a>
+      <a class="card" href="11-share.html"><div class="thumb"><span class="num">11</span><span class="ico">🤝</span></div><div class="meta"><div class="name">Share A Lesson</div><div class="desc">Share growth, stay private</div></div></a>
+    </div>
+
+    <div class="foot">Life OS — design prototype · built with HTML, CSS &amp; vanilla JS</div>
+  </div>
+</body>
+</html>

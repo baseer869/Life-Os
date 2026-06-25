@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Growth Goals</title>
+<style>
+  :root {
+    /* Wise-inspired light palette */
+    --bg: #f6f7f3;          /* soft cream */
+    --surface: #ffffff;
+    --ink: #163300;          /* forest green (primary text) */
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;       /* Wise bright green */
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ===== Device frame (iPhone 16 Pro: 393 x 852) ===== */
+  .device {
+    width: 393px;
+    height: 852px;
+    max-height: calc(100vh - 32px);
+    background: var(--bg);
+    border-radius: 54px;
+    border: 1px solid rgba(22, 51, 0, 0.06);
+    box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9;
+    position: relative;
+    overflow: hidden;
+  }
+  .island {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50;
+  }
+
+  .statusbar {
+    position: absolute; top: 16px; left: 0; right: 0;
+    display: flex; justify-content: space-between; padding: 0 34px;
+    font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none;
+  }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  /* Sticky top nav */
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+    padding: 56px 22px 14px;
+    background: linear-gradient(var(--bg) 70%, rgba(246,247,243,0));
+  }
+  .nav-row { display: flex; align-items: center; gap: 14px; }
+  .back {
+    width: 42px; height: 42px; flex: 0 0 42px;
+    border-radius: 14px; border: 1px solid var(--line);
+    background: var(--surface); display: grid; place-items: center;
+    cursor: pointer; transition: transform .15s ease, background .2s ease;
+    box-shadow: var(--shadow);
+  }
+  .back:active { transform: scale(0.92); }
+  .back svg { width: 18px; height: 18px; }
+  .step-meta { flex: 1; }
+  .step-meta .lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .step-meta .pct { font-size: 12px; font-weight: 700; color: var(--ink); float: right; }
+  .progress { height: 8px; border-radius: 999px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .progress .fill {
+    height: 100%; width: 33%; border-radius: 999px;
+    background: linear-gradient(90deg, #163300, #2f6b00 60%, var(--accent));
+    animation: grow 1s .2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes grow { from { width: 0; } to { width: 33%; } }
+
+  /* Scroll area */
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 150px 22px 130px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  h1.headline { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; animation: rise .6s ease both; }
+  .subhead { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--muted); animation: rise .6s .05s ease both; }
+
+  .section-label { display: flex; justify-content: space-between; align-items: center; margin: 26px 2px 14px; }
+  .section-label .t { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+  .count-badge {
+    font-size: 12px; font-weight: 800; color: var(--ink);
+    background: var(--accent-tint); border: 1px solid var(--accent-tint-2);
+    padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Goals grid */
+  .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: rise .6s .1s ease both; }
+  .goal {
+    position: relative; padding: 16px 14px; border-radius: var(--radius-md);
+    background: var(--surface); border: 1.5px solid var(--line);
+    cursor: pointer; transition: transform .18s ease, border-color .2s ease, box-shadow .25s ease, background .2s ease;
+    box-shadow: 0 2px 8px rgba(22,51,0,0.03);
+    overflow: hidden;
+  }
+  .goal:active { transform: scale(0.97); }
+  .goal .emoji {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+    background: var(--bg); transition: background .2s ease;
+  }
+  .goal h3 { font-size: 14px; font-weight: 750; margin-top: 12px; letter-spacing: -0.01em; }
+  .goal p { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .goal .check {
+    position: absolute; top: 12px; right: 12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent-strong); color: var(--accent);
+    display: grid; place-items: center; font-size: 13px; font-weight: 900;
+    transform: scale(0); transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 4px 10px rgba(22,51,0,0.25);
+  }
+  /* Selected state */
+  .goal.selected {
+    border-color: var(--accent-strong);
+    background: linear-gradient(180deg, #ffffff, var(--accent-tint));
+    box-shadow: 0 0 0 3px rgba(159,232,112,0.45), 0 10px 24px rgba(22,51,0,0.10);
+  }
+  .goal.selected .emoji { background: var(--accent-tint-2); }
+  .goal.selected .check { transform: scale(1); }
+
+  /* Personalized preview card */
+  .preview {
+    margin-top: 28px; padding: 22px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(160deg, #163300, #224d06);
+    color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28);
+    animation: rise .6s .15s ease both;
+  }
+  .preview .p-top { display: flex; align-items: center; justify-content: space-between; }
+  .preview .p-title { font-size: 16px; font-weight: 800; color: #fff; }
+  .preview .p-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 17px; }
+  .preview .p-sub { font-size: 11.5px; color: #b9d9a4; margin-top: 3px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    background: var(--accent); padding: 7px 13px; border-radius: 999px;
+    display: flex; align-items: center; gap: 6px;
+    animation: pop .4s ease both;
+  }
+  .chip .x { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+
+  .divider { height: 1px; background: rgba(255,255,255,0.12); margin: 18px 0; }
+  .perso-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #9ec77f; margin-bottom: 12px; }
+  .perso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .perso-item { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: #eafbe0; }
+  .perso-item .tick {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--ink);
+    display: grid; place-items: center; font-size: 11px; font-weight: 900; flex: 0 0 20px;
+  }
+
+  /* Bottom CTA */
+  .cta-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 30;
+    padding: 18px 22px 30px;
+    background: linear-gradient(rgba(246,247,243,0), var(--bg) 38%);
+  }
+  .btn-primary {
+    width: 100%; border: none; font-family: inherit;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+    padding: 17px; border-radius: 16px; cursor: pointer;
+    color: var(--ink); background: var(--accent);
+    box-shadow: 0 12px 26px rgba(159,232,112,0.55);
+    transition: transform .15s ease, box-shadow .25s ease, filter .2s ease;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 16px 32px rgba(159,232,112,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary[disabled] { background: var(--line); color: var(--faint); box-shadow: none; cursor: not-allowed; }
+  .cta-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <!-- Top nav -->
+    <div class="topbar">
+      <div class="nav-row">
+        <div class="back" onclick="history.back()" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="step-meta">
+          <span class="lbl">Step 1 of 3</span>
+          <span class="pct" id="pct">33% Complete</span>
+          <div class="progress"><div class="fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <h1 class="headline">What do you want to improve?</h1>
+      <p class="subhead">Choose the areas you'd like Life OS to help you grow in.</p>
+
+      <div class="section-label">
+        <span class="t">Pick your focus areas</span>
+        <span class="count-badge" id="count">4 selected</span>
+      </div>
+
+      <!-- Goals -->
+      <div class="goals" id="goals">
+        <div class="goal selected" data-name="Mindset"><div class="emoji">🧠</div><h3>Mindset</h3><p>Build confidence and self-awareness</p><div class="check">✓</div></div>
+        <div class="goal selected" data-name="Fitness"><div class="emoji">💪</div><h3>Fitness</h3><p>Improve health and physical performance</p><div class="check">✓</div></div>
+        <div class="goal selected" data-name="Learning"><div class="emoji">📚</div><h3>Learning</h3><p>Learn new skills and knowledge</p><div class="check">✓</div></div>
+        <div class="goal" data-name="Career"><div class="emoji">💼</div><h3>Career</h3><p>Advance professionally</p><div class="check">✓</div></div>
+        <div class="goal selected" data-name="Business"><div class="emoji">🚀</div><h3>Business</h3><p>Build and grow projects</p><div class="check">✓</div></div>
+        <div class="goal" data-name="Relationships"><div class="emoji">❤️</div><h3>Relationships</h3><p>Strengthen personal connections</p><div class="check">✓</div></div>
+        <div class="goal" data-name="Finance"><div class="emoji">💰</div><h3>Finance</h3><p>Improve money habits</p><div class="check">✓</div></div>
+        <div class="goal" data-name="Mental Wellness"><div class="emoji">🧘</div><h3>Mental Wellness</h3><p>Reduce stress and improve wellbeing</p><div class="check">✓</div></div>
+      </div>
+
+      <!-- Personalized preview -->
+      <div class="preview">
+        <div class="p-top">
+          <div>
+            <div class="p-title">Your Growth Focus</div>
+            <div class="p-sub">Primary areas you've chosen</div>
+          </div>
+          <div class="p-icon">✨</div>
+        </div>
+
+        <div class="chips" id="chips"></div>
+
+        <div class="divider"></div>
+
+        <div class="perso-label">Life OS will personalize</div>
+        <div class="perso-grid">
+          <div class="perso-item"><span class="tick">✓</span> Daily prompts</div>
+          <div class="perso-item"><span class="tick">✓</span> Reflections</div>
+          <div class="perso-item"><span class="tick">✓</span> Insights</div>
+          <div class="perso-item"><span class="tick">✓</span> Recommendations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-bar">
+      <button class="btn-primary" id="continue">
+        Continue
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="cta-note">You can change these later.</p>
+    </div>
+  </div>
+
+  <script>
+    const goals = document.getElementById('goals');
+    const countEl = document.getElementById('count');
+    const chipsEl = document.getElementById('chips');
+    const continueBtn = document.getElementById('continue');
+
+    function selected() {
+      return [...goals.querySelectorAll('.goal.selected')].map(g => g.dataset.name);
+    }
+
+    function render() {
+      const names = selected();
+      countEl.textContent = names.length + ' selected';
+      chipsEl.innerHTML = names.map(n => `<span class="chip"><span class="x"></span>${n}</span>`).join('');
+      continueBtn.disabled = names.length === 0;
+    }
+
+    goals.addEventListener('click', e => {
+      const card = e.target.closest('.goal');
+      if (!card) return;
+      card.classList.toggle('selected');
+      render();
+    });
+
+    continueBtn.addEventListener('click', () => {
+      if (continueBtn.disabled) return;
+      continueBtn.animate(
+        [{ transform: 'scale(0.97)' }, { transform: 'scale(1)' }],
+        { duration: 180, easing: 'ease-out' }
+      );
+      console.log('Continue with goals:', selected());
+      setTimeout(() => { window.location.href = '03-privacy.html'; }, 160);
+    });
+
+    render();
+  </script>
+</body>
+</html>

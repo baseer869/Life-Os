@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Privacy Promise</title>
+<style>
+  :root {
+    /* Wise-inspired light palette */
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px;
+  }
+
+  /* ===== Device frame ===== */
+  .device {
+    width: 393px; height: 852px; max-height: calc(100vh - 32px);
+    background: var(--bg); border-radius: 54px; border: 1px solid rgba(22, 51, 0, 0.06);
+    box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9;
+    position: relative; overflow: hidden;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50; }
+
+  .statusbar { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 34px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none; }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  /* Sticky top nav */
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 56px 22px 14px; background: linear-gradient(var(--bg) 70%, rgba(246,247,243,0)); }
+  .nav-row { display: flex; align-items: center; gap: 14px; }
+  .back { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s ease; box-shadow: var(--shadow); }
+  .back:active { transform: scale(0.92); }
+  .step-meta { flex: 1; }
+  .step-meta .lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .step-meta .pct { font-size: 12px; font-weight: 700; color: var(--ink); float: right; }
+  .progress { height: 8px; border-radius: 999px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .progress .fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #163300, #2f6b00 55%, var(--accent)); animation: grow 1.1s .2s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { width: 33%; } to { width: 100%; } }
+
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 150px 22px 132px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ===== Hero shield ===== */
+  .hero { text-align: center; animation: rise .6s ease both; }
+  .shield-wrap { position: relative; width: 140px; height: 150px; margin: 4px auto 22px; }
+  .glow-ring { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(159,232,112,0.55), transparent 62%); filter: blur(6px); animation: pulseGlow 3.5s ease-in-out infinite; }
+  .glow-ring.r2 { inset: -16px; opacity: .5; animation-delay: .6s; }
+  .shield {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: 104px; height: 122px;
+    background: linear-gradient(160deg, #1d4406, #163300);
+    border-radius: 26px 26px 50% 50% / 26px 26px 60% 60%;
+    box-shadow: 0 16px 34px rgba(22,51,0,0.32), inset 0 2px 0 rgba(255,255,255,0.08);
+    display: grid; place-items: center;
+  }
+  .shield::before { content: ""; position: absolute; inset: 7px; border-radius: 20px 20px 50% 50% / 20px 20px 60% 60%; border: 1.5px solid rgba(159,232,112,0.35); }
+  /* Lock */
+  .lock { position: relative; width: 38px; }
+  .lock .body { width: 38px; height: 30px; border-radius: 9px; background: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+  .lock .shackle { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 22px; height: 22px; border: 4px solid var(--accent); border-bottom: none; border-radius: 12px 12px 0 0; }
+  .lock .key { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .lock .key::after { content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 3px; height: 7px; background: var(--ink); border-radius: 2px; }
+  .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: floatSpark 4s ease-in-out infinite; }
+  .spark.s1 { top: 14px; left: 8px; } .spark.s2 { top: 30px; right: 6px; animation-delay: 1.2s; } .spark.s3 { bottom: 14px; left: 18px; animation-delay: 2.1s; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--ink); background: var(--accent-tint); border: 1px solid var(--accent-tint-2); padding: 6px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  h1.headline { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+  .subhead { margin-top: 12px; font-size: 14px; line-height: 1.55; color: var(--muted); padding: 0 6px; }
+
+  .section-label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; margin: 30px 2px 14px; font-weight: 800; }
+
+  /* Principles */
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: rise .6s .1s ease both; }
+  .principle { padding: 16px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1.5px solid var(--line); box-shadow: 0 2px 8px rgba(22,51,0,0.03); transition: transform .2s ease, box-shadow .25s ease, border-color .2s ease; }
+  .principle:hover { transform: translateY(-3px); border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(159,232,112,0.4), 0 10px 22px rgba(22,51,0,0.08); }
+  .principle .emoji { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); }
+  .principle h3 { font-size: 13.5px; font-weight: 750; margin-top: 11px; letter-spacing: -0.01em; }
+  .principle p { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  /* How sharing works flow */
+  .flow { margin-top: 14px; padding: 22px 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); animation: rise .6s .15s ease both; }
+  .flow-title { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; font-weight: 800; text-align: center; margin-bottom: 18px; }
+  .flow-ring { display: flex; flex-direction: column; align-items: center; }
+  .fnode { width: 100%; max-width: 250px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 15px; background: var(--bg); border: 1px solid var(--line); }
+  .fnode.final { background: linear-gradient(160deg, #163300, #224d06); border: none; }
+  .fnode.final .lbl, .fnode.final .sub { color: #eafbe0; }
+  .fnode.final .sub { color: #9ec77f; }
+  .fnode .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); }
+  .fnode.final .ic { background: var(--accent); border: none; }
+  .fnode .lbl { font-size: 13.5px; font-weight: 750; }
+  .fnode .sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .farrow { width: 2px; height: 18px; background: var(--accent-strong); opacity: .5; position: relative; }
+  .farrow::after { content: ""; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%) rotate(45deg); width: 6px; height: 6px; border-right: 2px solid var(--accent-strong); border-bottom: 2px solid var(--accent-strong); }
+
+  /* Example moment card */
+  .moment { margin-top: 14px; padding: 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); animation: rise .6s .2s ease both; }
+  .moment-head { display: flex; align-items: center; justify-content: space-between; }
+  .moment-tag { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .moment-tag .lk { font-size: 12px; }
+  .moment-date { font-size: 11px; color: var(--faint); }
+  .moment-body { font-size: 15px; line-height: 1.5; font-weight: 550; margin: 12px 0 16px; color: var(--ink-soft); }
+  .moment-meta { display: flex; gap: 10px; }
+  .meta-box { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .meta-box .k { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+  .meta-box .v { font-size: 13px; font-weight: 750; margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+  .meta-box .v .vd { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); }
+
+  /* Trust summary */
+  .trust { margin-top: 28px; padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(160deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); animation: rise .6s .25s ease both; }
+  .trust-head { display: flex; align-items: center; gap: 10px; }
+  .trust-head .ti { width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 18px; }
+  .trust-head .tt { font-size: 16px; font-weight: 800; color: #fff; }
+  .trust-head .ts { font-size: 11px; color: #9ec77f; margin-top: 2px; }
+  .trust-list { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .trust-item { display: flex; align-items: center; gap: 11px; font-size: 13.5px; font-weight: 600; }
+  .trust-item .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 900; flex: 0 0 22px; }
+
+  /* Bottom CTA */
+  .cta-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 30; padding: 18px 22px 30px; background: linear-gradient(rgba(246,247,243,0), var(--bg) 38%); }
+  .btn-primary { width: 100%; border: none; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; padding: 17px; border-radius: 16px; cursor: pointer; color: var(--ink); background: var(--accent); box-shadow: 0 12px 26px rgba(159,232,112,0.55); transition: transform .15s ease, box-shadow .25s ease, filter .2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 16px 32px rgba(159,232,112,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+  .cta-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseGlow { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+  @keyframes floatSpark { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-8px); opacity: 1; } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <!-- Top nav -->
+    <div class="topbar">
+      <div class="nav-row">
+        <div class="back" onclick="history.back()" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#163300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="step-meta">
+          <span class="lbl">Step 3 of 3</span>
+          <span class="pct">100% Complete</span>
+          <div class="progress"><div class="fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="shield-wrap">
+          <div class="glow-ring"></div>
+          <div class="glow-ring r2"></div>
+          <div class="shield">
+            <div class="lock">
+              <div class="shackle"></div>
+              <div class="body"><div class="key"></div></div>
+            </div>
+          </div>
+          <span class="spark s1"></span>
+          <span class="spark s2"></span>
+          <span class="spark s3"></span>
+        </div>
+        <div class="pill"><span class="dot"></span> Private-first promise</div>
+        <h1 class="headline">Your Life. Your Privacy.</h1>
+        <p class="subhead">Life OS is built for honest reflection. Your moments stay private unless you choose to share them.</p>
+      </div>
+
+      <!-- Principles -->
+      <div class="section-label">Our privacy principles</div>
+      <div class="principles">
+        <div class="principle"><div class="emoji">🔒</div><h3>Private By Default</h3><p>Every moment starts private.</p></div>
+        <div class="principle"><div class="emoji">👁</div><h3>You Control Visibility</h3><p>Choose who can see your content.</p></div>
+        <div class="principle"><div class="emoji">🧠</div><h3>AI Without Exposure</h3><p>Reflections are generated for you, not for public feeds.</p></div>
+        <div class="principle"><div class="emoji">🛡</div><h3>No Accidental Sharing</h3><p>Nothing becomes public without your action.</p></div>
+      </div>
+
+      <!-- How sharing works -->
+      <div class="section-label">How sharing works</div>
+      <div class="flow">
+        <div class="flow-title">You're always in control</div>
+        <div class="flow-ring">
+          <div class="fnode"><div class="ic">🔒</div><div><div class="lbl">Private Moment</div><div class="sub">Captured just for you</div></div></div>
+          <div class="farrow"></div>
+          <div class="fnode"><div class="ic">🧠</div><div><div class="lbl">AI Reflection</div><div class="sub">Insight generated privately</div></div></div>
+          <div class="farrow"></div>
+          <div class="fnode"><div class="ic">🤔</div><div><div class="lbl">You Decide</div><div class="sub">Keep it or share it</div></div></div>
+          <div class="farrow"></div>
+          <div class="fnode final"><div class="ic">🤝</div><div><div class="lbl">Optional Sharing</div><div class="sub">Only if you choose to</div></div></div>
+        </div>
+      </div>
+
+      <!-- Example moment -->
+      <div class="section-label">A real example</div>
+      <div class="moment">
+        <div class="moment-head">
+          <span class="moment-tag"><span class="lk">🔒</span> Private Entry</span>
+          <span class="moment-date">Today · 9:24 AM</span>
+        </div>
+        <p class="moment-body">"Today I felt nervous before presenting my project."</p>
+        <div class="moment-meta">
+          <div class="meta-box"><div class="k">Visibility</div><div class="v"><span class="vd"></span> Private</div></div>
+          <div class="meta-box"><div class="k">Status</div><div class="v"><span class="vd"></span> Not Shared</div></div>
+        </div>
+      </div>
+
+      <!-- Trust summary -->
+      <div class="trust">
+        <div class="trust-head">
+          <div class="ti">🛡</div>
+          <div>
+            <div class="tt">The Life OS Promise</div>
+            <div class="ts">What we'll always stand by</div>
+          </div>
+        </div>
+        <div class="trust-list">
+          <div class="trust-item"><span class="tick">✓</span> Private-first design</div>
+          <div class="trust-item"><span class="tick">✓</span> You own your data</div>
+          <div class="trust-item"><span class="tick">✓</span> Sharing is optional</div>
+          <div class="trust-item"><span class="tick">✓</span> Reflection comes before social interaction</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-bar">
+      <button class="btn-primary" id="start">
+        Start My Journey
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="cta-note">Your growth journey starts with one moment.</p>
+    </div>
+  </div>
+
+  <script>
+    const start = document.getElementById('start');
+    start.addEventListener('click', () => {
+      start.animate([{ transform: 'scale(0.97)' }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' });
+      console.log('Start My Journey tapped');
+      setTimeout(() => { window.location.href = '04-home.html'; }, 160);
+    });
+  </script>
+</body>
+</html>

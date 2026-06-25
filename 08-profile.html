@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Profile</title>
+<style>
+  :root {
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+  }
+
+  .device { width: 393px; height: 852px; max-height: calc(100vh - 32px); background: var(--bg); border-radius: 54px; border: 1px solid rgba(22,51,0,0.06); box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9; position: relative; overflow: hidden; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50; }
+
+  .statusbar { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 34px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none; }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  /* Sticky header */
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 54px 20px 12px; background: linear-gradient(var(--bg) 80%, rgba(246,247,243,0)); }
+  .head-row { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(140deg, #2f6b00, #163300); color: var(--accent); display: grid; place-items: center; font-size: 21px; font-weight: 800; border: 2.5px solid var(--accent); box-shadow: 0 6px 18px rgba(22,51,0,0.22); flex: 0 0 56px; position: relative; }
+  .avatar .verify { position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); display: grid; place-items: center; font-size: 9px; color: var(--ink); font-weight: 900; }
+  .pinfo { flex: 1; }
+  .pinfo .pn { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .pinfo .pm { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .settings-btn { width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s ease, border-color .2s ease; box-shadow: var(--shadow); }
+  .settings-btn:active { transform: scale(0.92) rotate(40deg); }
+
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 130px 20px 180px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  .label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin: 24px 2px 12px; display: block; }
+
+  /* Hero growth card */
+  .hero { padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(155deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); animation: rise .5s ease both; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; top: -50px; right: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(159,232,112,0.35), transparent 65%); }
+  .hero .hh { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .hero .hh .hi { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 16px; }
+  .hero .hh .ht { font-size: 15px; font-weight: 800; color: #fff; }
+  .hero-score { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+  .hero-score .big { font-size: 46px; font-weight: 800; color: var(--accent); letter-spacing: -0.03em; line-height: 1; }
+  .hero-score .lab { font-size: 13px; color: #b9d9a4; font-weight: 700; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; position: relative; z-index: 1; }
+  .hero-stat { padding: 12px 13px; border-radius: var(--radius-md); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); }
+  .hero-stat .k { font-size: 11px; color: #b9d9a4; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .hero-stat .v { font-size: 22px; font-weight: 800; color: #fff; margin-top: 5px; letter-spacing: -0.02em; }
+  .hero-stat .v small { font-size: 12px; color: #b9d9a4; font-weight: 700; }
+
+  /* Cards */
+  .card { padding: 20px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); animation: rise .5s ease both; }
+  .card .ch { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .card .ch .ci { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); display: grid; place-items: center; font-size: 16px; }
+  .card .ch .ct { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+
+  /* Growth identity badges */
+  .identity-sub { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 12px; }
+  .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .badge { display: flex; align-items: center; gap: 11px; padding: 13px; border-radius: var(--radius-md); background: linear-gradient(180deg, #fff, var(--accent-tint)); border: 1.5px solid var(--accent-tint-2); }
+  .badge .be { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); display: grid; place-items: center; font-size: 18px; flex: 0 0 38px; }
+  .badge .bn { font-size: 13.5px; font-weight: 750; }
+  .badge .bl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+
+  /* Self awareness */
+  .learn-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .learn-item { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .learn-item .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 900; flex: 0 0 22px; }
+  .learn-item .lt { font-size: 13px; font-weight: 650; line-height: 1.35; }
+
+  /* Growth trends */
+  .trend { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .trend:last-child { border-bottom: none; padding-bottom: 2px; }
+  .trend .tname { font-size: 13.5px; font-weight: 700; flex: 0 0 120px; }
+  .trend .tbar { flex: 1; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .trend .tbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f6b00, var(--accent)); }
+  .trend .tval { font-size: 13px; font-weight: 800; color: var(--ink); flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; }
+  .trend .tval .up { color: #2f8a00; }
+
+  /* Mood analytics */
+  .mood-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+  .mood-row .ml { font-size: 13px; font-weight: 700; flex: 0 0 96px; display: flex; align-items: center; gap: 7px; }
+  .mood-row .mbar { flex: 1; height: 22px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; position: relative; }
+  .mood-row .mbar i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #2f6b00, var(--accent)); }
+  .mood-row .mp { font-size: 12.5px; font-weight: 800; flex: 0 0 38px; text-align: right; }
+
+  /* Achievements */
+  .achievements { display: flex; gap: 11px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin-top: 14px; }
+  .achievements::-webkit-scrollbar { display: none; }
+  .ach { flex: 0 0 104px; text-align: center; padding: 16px 10px; border-radius: var(--radius-md); background: linear-gradient(180deg, #fff, var(--accent-tint)); border: 1.5px solid var(--accent-tint-2); }
+  .ach .ae { width: 48px; height: 48px; margin: 0 auto; border-radius: 14px; background: var(--accent); display: grid; place-items: center; font-size: 23px; box-shadow: 0 6px 14px rgba(159,232,112,0.5); }
+  .ach .an { font-size: 11.5px; font-weight: 750; margin-top: 10px; line-height: 1.3; }
+  .ach.locked { background: var(--bg); border-style: dashed; opacity: .6; }
+  .ach.locked .ae { background: var(--line); }
+
+  /* Recent activity */
+  .activity { margin-top: 14px; }
+  .act-item { display: flex; gap: 13px; position: relative; padding-bottom: 16px; }
+  .act-item:last-child { padding-bottom: 0; }
+  .act-rail { position: relative; flex: 0 0 12px; display: flex; flex-direction: column; align-items: center; }
+  .act-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--accent-strong); margin-top: 3px; z-index: 1; }
+  .act-item:not(:last-child) .act-rail::after { content: ""; position: absolute; top: 14px; bottom: -4px; width: 2px; background: var(--line); }
+  .act-body .ak { font-size: 11px; color: var(--faint); font-weight: 700; }
+  .act-body .av { font-size: 13.5px; font-weight: 650; margin-top: 2px; }
+
+  /* AI summary */
+  .summary { padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(155deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); animation: rise .5s ease both; position: relative; overflow: hidden; }
+  .summary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent, rgba(255,255,255,0.10), transparent); transform: translateX(-130%); animation: sweep 4s ease-in-out infinite; }
+  .summary .sh { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .summary .sh .si { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 17px; }
+  .summary .sh .stt { font-size: 16px; font-weight: 800; color: #fff; }
+  .summary .sh .sb { font-size: 10.5px; color: #9ec77f; font-weight: 700; margin-top: 1px; }
+  .summary p { font-size: 14.5px; line-height: 1.6; margin-top: 14px; color: #eafbe0; font-weight: 500; position: relative; z-index: 1; }
+  .summary p b { color: var(--accent); }
+  @keyframes sweep { 0% { transform: translateX(-130%); } 55%,100% { transform: translateX(130%); } }
+
+  /* Actions */
+  .actions { margin-top: 22px; display: flex; flex-direction: column; gap: 11px; }
+  .btn-primary { width: 100%; border: none; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; padding: 17px; border-radius: 16px; cursor: pointer; color: var(--ink); background: var(--accent); box-shadow: 0 12px 26px rgba(159,232,112,0.55); transition: transform .15s ease, box-shadow .25s ease, filter .2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 16px 32px rgba(159,232,112,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary { width: 100%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14.5px; font-weight: 800; padding: 14px; border-radius: 15px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+  .btn-secondary:hover { border-color: var(--accent-strong); }
+
+  /* Bottom nav */
+  .nav { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 36px); background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 14px 36px rgba(22,51,0,0.16); display: flex; justify-content: space-around; align-items: center; padding: 9px 8px; z-index: 30; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; cursor: pointer; color: var(--faint); transition: color .2s ease; }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item .nl { font-size: 9.5px; font-weight: 700; }
+  .nav-item.active { color: var(--ink); }
+  .nav-item.fab { flex: 0 0 auto; }
+  .nav-item.fab .fab-btn { width: 50px; height: 50px; border-radius: 17px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(159,232,112,0.6); margin-top: -22px; transition: transform .15s ease; }
+  .nav-item.fab .fab-btn:active { transform: scale(0.92); }
+  .nav-item.fab .nl { color: var(--ink); margin-top: 2px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div class="topbar">
+      <div class="head-row">
+        <div class="avatar">A<span class="verify">✓</span></div>
+        <div class="pinfo">
+          <div class="pn">Ahmed Khan</div>
+          <div class="pm">Member since January 2026</div>
+        </div>
+        <div class="settings-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#163300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Hero growth card -->
+      <div class="hero">
+        <div class="hh"><div class="hi">📈</div><div class="ht">Your Growth Journey</div></div>
+        <div class="hero-score"><span class="big">82</span><span class="lab">Growth Score · top 12% this month</span></div>
+        <div class="hero-grid">
+          <div class="hero-stat"><div class="k">🔥 Current Streak</div><div class="v">14 <small>days</small></div></div>
+          <div class="hero-stat"><div class="k">🏆 Longest Streak</div><div class="v">31 <small>days</small></div></div>
+          <div class="hero-stat"><div class="k">📝 Moments</div><div class="v">128</div></div>
+          <div class="hero-stat"><div class="k">🧠 Reflections</div><div class="v">67</div></div>
+        </div>
+      </div>
+
+      <!-- Growth identity -->
+      <span class="label">Your Growth Profile</span>
+      <div class="card">
+        <div class="ch"><div class="ci">🎯</div><div class="ct">Primary Growth Areas</div></div>
+        <div class="identity-sub">The areas you invest in most</div>
+        <div class="badges">
+          <div class="badge"><div class="be">🧠</div><div><div class="bn">Mindset</div><div class="bl">Top focus</div></div></div>
+          <div class="badge"><div class="be">🚀</div><div><div class="bn">Business</div><div class="bl">Rising</div></div></div>
+          <div class="badge"><div class="be">💪</div><div><div class="bn">Fitness</div><div class="bl">Consistent</div></div></div>
+          <div class="badge"><div class="be">📚</div><div><div class="bn">Learning</div><div class="bl">Active</div></div></div>
+        </div>
+      </div>
+
+      <!-- Self awareness -->
+      <span class="label">What Life OS Has Learned</span>
+      <div class="card">
+        <div class="ch"><div class="ci">✨</div><div class="ct">Self-Awareness Insights</div></div>
+        <div class="learn-list">
+          <div class="learn-item"><span class="tick">✓</span><span class="lt">You gain confidence after taking action</span></div>
+          <div class="learn-item"><span class="tick">✓</span><span class="lt">Fitness activities improve your mood</span></div>
+          <div class="learn-item"><span class="tick">✓</span><span class="lt">Business ideas occur most frequently on weekends</span></div>
+          <div class="learn-item"><span class="tick">✓</span><span class="lt">Stress appears before uncertain situations</span></div>
+        </div>
+      </div>
+
+      <!-- Growth trends -->
+      <span class="label">Growth Trends</span>
+      <div class="card">
+        <div class="ch"><div class="ci">📊</div><div class="ct">This Month</div></div>
+        <div style="margin-top:8px;">
+          <div class="trend"><span class="tname">Confidence</span><span class="tbar"><i style="width:62%"></i></span><span class="tval"><span class="up">↗</span> +12%</span></div>
+          <div class="trend"><span class="tname">Consistency</span><span class="tbar"><i style="width:78%"></i></span><span class="tval"><span class="up">↗</span> +18%</span></div>
+          <div class="trend"><span class="tname">Reflection Habit</span><span class="tbar"><i style="width:84%"></i></span><span class="tval"><span class="up">↗</span> +21%</span></div>
+          <div class="trend"><span class="tname">Emotional Awareness</span><span class="tbar"><i style="width:54%"></i></span><span class="tval"><span class="up">↗</span> +9%</span></div>
+        </div>
+      </div>
+
+      <!-- Mood analytics -->
+      <span class="label">Mood Overview</span>
+      <div class="card">
+        <div class="ch"><div class="ci">🎭</div><div class="ct">Mood Distribution</div></div>
+        <div style="margin-top:10px;">
+          <div class="mood-row"><span class="ml">😁 Happy</span><span class="mbar"><i style="width:34%"></i></span><span class="mp">34%</span></div>
+          <div class="mood-row"><span class="ml">😌 Calm</span><span class="mbar"><i style="width:26%"></i></span><span class="mp">26%</span></div>
+          <div class="mood-row"><span class="ml">🤩 Excited</span><span class="mbar"><i style="width:22%"></i></span><span class="mp">22%</span></div>
+          <div class="mood-row"><span class="ml">😟 Stressed</span><span class="mbar"><i style="width:11%"></i></span><span class="mp">11%</span></div>
+          <div class="mood-row"><span class="ml">😔 Sad</span><span class="mbar"><i style="width:7%"></i></span><span class="mp">7%</span></div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <span class="label">Achievements</span>
+      <div class="achievements">
+        <div class="ach"><div class="ae">🏅</div><div class="an">First Reflection</div></div>
+        <div class="ach"><div class="ae">🔥</div><div class="an">7 Day Streak</div></div>
+        <div class="ach"><div class="ae">📚</div><div class="an">50 Moments Captured</div></div>
+        <div class="ach"><div class="ae">🧠</div><div class="an">25 Insights Generated</div></div>
+        <div class="ach"><div class="ae">🚀</div><div class="an">Growth Explorer</div></div>
+        <div class="ach locked"><div class="ae">🏆</div><div class="an">30 Day Streak</div></div>
+      </div>
+
+      <!-- Recent activity -->
+      <span class="label">Recent Activity</span>
+      <div class="card">
+        <div class="activity">
+          <div class="act-item"><div class="act-rail"><div class="act-dot"></div></div><div class="act-body"><div class="ak">Today</div><div class="av">Reflection Generated</div></div></div>
+          <div class="act-item"><div class="act-rail"><div class="act-dot"></div></div><div class="act-body"><div class="ak">Yesterday</div><div class="av">Captured Moment</div></div></div>
+          <div class="act-item"><div class="act-rail"><div class="act-dot"></div></div><div class="act-body"><div class="ak">3 Days Ago</div><div class="av">Weekly Insight Viewed</div></div></div>
+          <div class="act-item"><div class="act-rail"><div class="act-dot"></div></div><div class="act-body"><div class="ak">1 Week Ago</div><div class="av">Lesson Shared</div></div></div>
+        </div>
+      </div>
+
+      <!-- AI summary -->
+      <span class="label">Monthly Growth Summary</span>
+      <div class="summary">
+        <div class="sh"><div class="si">✨</div><div><div class="stt">Monthly Growth Summary</div><div class="sb">AI Generated · June 2026</div></div></div>
+        <p>This month you showed <b>increased consistency</b> in reflection and <b>stronger confidence patterns</b>. Most positive experiences were linked to <b>business and learning</b> activities.</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="btn-primary" id="capture">
+          Capture New Moment
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="btn-secondary" id="viewTimeline">View Timeline</button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="nav">
+      <div class="nav-item" data-go="04-home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span class="nl">Home</span>
+      </div>
+      <div class="nav-item" data-go="07-timeline.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 012-2h11l3 3v12.5a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 19.5z"/><path d="M8 8h6M8 12h8"/></svg>
+        <span class="nl">Timeline</span>
+      </div>
+      <div class="nav-item fab" data-go="05-capture.html">
+        <div class="fab-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <span class="nl">Capture</span>
+      </div>
+      <div class="nav-item" data-go="10-feed.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></svg>
+        <span class="nl">Feed</span>
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span class="nl">Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function go(url){ setTimeout(() => { window.location.href = url; }, 160); }
+    function tap(el){ el.animate([{ transform: 'scale(0.97)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' }); }
+
+    document.getElementById('capture').addEventListener('click', function(){ tap(this); go('05-capture.html'); });
+    document.getElementById('viewTimeline').addEventListener('click', function(){ tap(this); go('07-timeline.html'); });
+
+    document.querySelectorAll('.nav-item[data-go]').forEach(item => item.addEventListener('click', () => go(item.dataset.go)));
+    document.querySelectorAll('.settings-btn, .ach, .btn-secondary, .nav-item').forEach(el => el.addEventListener('click', () => tap(el)));
+  </script>
+</body>
+</html>

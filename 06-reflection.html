@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Reflection Ready</title>
+<style>
+  :root {
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+  }
+
+  .device { width: 393px; height: 852px; max-height: calc(100vh - 32px); background: var(--bg); border-radius: 54px; border: 1px solid rgba(22,51,0,0.06); box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9; position: relative; overflow: hidden; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50; }
+
+  .statusbar { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 34px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none; }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  /* Sticky header */
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 54px 20px 14px; background: linear-gradient(var(--bg) 72%, rgba(246,247,243,0)); }
+  .nav-row { display: flex; align-items: center; gap: 14px; }
+  .back { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s ease; box-shadow: var(--shadow); }
+  .back:active { transform: scale(0.92); }
+  .htitle { flex: 1; }
+  .htitle .t { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
+  .htitle .s { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .spark-ic { width: 26px; height: 26px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; font-size: 14px; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 122px 20px 200px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  .label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin: 22px 2px 11px; display: block; }
+
+  /* Moment summary */
+  .moment { padding: 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); animation: rise .5s ease both; }
+  .moment .mtitle { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .moment .mbody { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin-top: 8px; font-weight: 500; }
+  .moment .mmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; }
+  .moment .mood { font-size: 12px; font-weight: 700; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); padding: 5px 11px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
+  .moment .tag { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 5px 11px; border-radius: 999px; }
+
+  /* AI badge banner */
+  .ai-banner { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: linear-gradient(135deg, #eafbe0, #d6f7c4); border: 1px solid var(--accent-tint-2); animation: rise .5s .05s ease both; position: relative; overflow: hidden; }
+  .ai-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent, rgba(255,255,255,0.6), transparent); transform: translateX(-130%); animation: sweep 3.5s ease-in-out infinite; }
+  .ai-banner .orb { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, #2f6b00, #163300); display: grid; place-items: center; font-size: 18px; flex: 0 0 38px; box-shadow: 0 6px 16px rgba(22,51,0,0.25); animation: pulse 2.4s ease-in-out infinite; }
+  .ai-banner .bt { font-size: 13.5px; font-weight: 800; }
+  .ai-banner .bs { font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; font-weight: 600; }
+  @keyframes sweep { 0% { transform: translateX(-130%); } 55%,100% { transform: translateX(130%); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+  /* Insight cards */
+  .icard { padding: 20px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow); margin-top: 14px; animation: rise .5s ease both; }
+  .icard .ihead { display: flex; align-items: center; gap: 11px; }
+  .icard .inum { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); display: grid; place-items: center; font-size: 16px; flex: 0 0 32px; }
+  .icard .ititle { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .icard .istep { font-size: 10.5px; font-weight: 800; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+  .icard p { font-size: 14px; line-height: 1.6; color: var(--ink-soft); margin-top: 13px; font-weight: 500; }
+  mark { background: var(--accent); color: var(--ink); padding: 1px 5px; border-radius: 5px; font-weight: 700; }
+
+  /* Powerful insight card (card 2) */
+  .icard.power { background: linear-gradient(155deg, #163300, #224d06); border: none; color: #eafbe0; box-shadow: 0 20px 44px rgba(22,51,0,0.32); }
+  .icard.power .inum { background: var(--accent); border: none; }
+  .icard.power .ititle { color: #fff; }
+  .icard.power .istep { color: #9ec77f; }
+  .icard.power p { color: #eafbe0; font-size: 15px; }
+  .icard.power mark { background: var(--accent); color: var(--ink); }
+
+  /* Pattern card list */
+  .pattern-intro { font-size: 13px; color: var(--muted); margin-top: 13px; font-weight: 600; }
+  .pattern-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .pattern-item { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border-radius: 13px; background: var(--bg); border: 1px solid var(--line); }
+  .pattern-item .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 900; flex: 0 0 22px; }
+  .pattern-item .pt { font-size: 13px; font-weight: 650; }
+  .pattern-bar { margin-top: 14px; height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .pattern-bar i { display: block; height: 100%; width: 80%; border-radius: 999px; background: linear-gradient(90deg, #2f6b00, var(--accent)); animation: grow80 1.1s .3s cubic-bezier(.2,.8,.2,1) both; }
+  .pattern-cap { font-size: 11px; color: var(--faint); margin-top: 7px; font-weight: 600; }
+  @keyframes grow80 { from { width: 0; } to { width: 80%; } }
+
+  /* Reflection question card */
+  .icard.question { background: var(--surface); border: 1.5px solid var(--accent-strong); box-shadow: 0 0 0 3px rgba(159,232,112,0.35), var(--shadow); }
+  .icard.question .qmark { font-size: 40px; line-height: 1; color: var(--accent); font-weight: 900; margin-bottom: -10px; }
+  .icard.question p { font-size: 16px; font-weight: 650; color: var(--ink); line-height: 1.5; }
+
+  /* Suggested action */
+  .action-benefit { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); }
+  .action-benefit .bi { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; font-size: 15px; flex: 0 0 30px; }
+  .action-benefit .bk { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .action-benefit .bv { font-size: 13px; font-weight: 750; margin-top: 1px; }
+
+  /* Growth impact */
+  .impact { margin-top: 14px; padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(155deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); animation: rise .5s ease both; }
+  .impact .ih { display: flex; align-items: center; gap: 10px; }
+  .impact .ih .ii { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-size: 17px; }
+  .impact .ih .it { font-size: 16px; font-weight: 800; color: #fff; }
+  .impact-grid { display: flex; gap: 10px; margin-top: 16px; }
+  .impact-stat { flex: 1; text-align: center; padding: 14px 6px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); }
+  .impact-stat .ie { font-size: 18px; }
+  .impact-stat .iv { font-size: 21px; font-weight: 800; color: var(--accent); margin-top: 5px; letter-spacing: -0.02em; }
+  .impact-stat .ik { font-size: 10px; color: #b9d9a4; margin-top: 4px; line-height: 1.3; }
+  .impact-score .iv { font-size: 26px; }
+
+  /* AI footer */
+  .ai-footer { margin-top: 16px; padding: 16px; border-radius: var(--radius-md); background: var(--surface); border: 1.5px dashed var(--line); display: flex; gap: 12px; align-items: flex-start; }
+  .ai-footer .fi { font-size: 18px; }
+  .ai-footer p { font-size: 12px; line-height: 1.5; color: var(--muted); font-weight: 550; }
+  .ai-footer p b { color: var(--ink); }
+
+  /* Bottom actions */
+  .action-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 30; padding: 16px 20px 28px; background: linear-gradient(rgba(246,247,243,0), var(--bg) 32%); }
+  .btn-primary { width: 100%; border: none; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; padding: 17px; border-radius: 16px; cursor: pointer; color: var(--ink); background: var(--accent); box-shadow: 0 12px 26px rgba(159,232,112,0.55); transition: transform .15s ease, box-shadow .25s ease, filter .2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 16px 32px rgba(159,232,112,0.7); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-secondary-row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn-secondary { flex: 1; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 13px; border-radius: 14px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+  .btn-secondary:hover { border-color: var(--accent-strong); }
+  .btn-secondary.ghost { background: transparent; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div class="topbar">
+      <div class="nav-row">
+        <div class="back" onclick="history.back()" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#163300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="htitle">
+          <div class="t"><span class="spark-ic">✨</span> Reflection Ready</div>
+          <div class="s">Generated from your moment</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <!-- Moment summary -->
+      <span class="label">Your Moment</span>
+      <div class="moment">
+        <div class="mtitle">Project Presentation</div>
+        <p class="mbody">Today I presented our proposal to the client. I felt nervous initially but became more confident as the discussion progressed.</p>
+        <div class="mmeta">
+          <span class="mood">🤩 Excited</span>
+          <span class="tag">Work</span>
+          <span class="tag">Business</span>
+          <span class="tag">Learning</span>
+        </div>
+      </div>
+
+      <!-- AI banner -->
+      <div class="ai-banner">
+        <div class="orb">✨</div>
+        <div>
+          <div class="bt">AI Reflection Generated</div>
+          <div class="bs">Generated just now · analyzed in 1.2s</div>
+        </div>
+      </div>
+
+      <!-- Card 1: Summary -->
+      <div class="icard" style="animation-delay:.05s">
+        <div class="ihead">
+          <div class="inum">📋</div>
+          <div><div class="istep">Summary</div><div class="ititle">What Happened</div></div>
+        </div>
+        <p>You faced a situation that initially triggered uncertainty, but your <mark>confidence increased</mark> as you gained momentum and received positive feedback.</p>
+      </div>
+
+      <!-- Card 2: Insight (powerful) -->
+      <div class="icard power" style="animation-delay:.1s">
+        <div class="ihead">
+          <div class="inum">💡</div>
+          <div><div class="istep">Insight</div><div class="ititle">What This Might Mean</div></div>
+        </div>
+        <p>Your entries suggest that <mark>preparation helps reduce anxiety</mark> and builds confidence. Once you begin <mark>taking action</mark>, your self-doubt often decreases significantly.</p>
+      </div>
+
+      <!-- Card 3: Pattern -->
+      <div class="icard" style="animation-delay:.15s">
+        <div class="ihead">
+          <div class="inum">🔍</div>
+          <div><div class="istep">Pattern Recognition</div><div class="ititle">Pattern Detected</div></div>
+        </div>
+        <p class="pattern-intro">In your last 5 work-related moments:</p>
+        <div class="pattern-list">
+          <div class="pattern-item"><span class="tick">✓</span><span class="pt">Confidence increased after action</span></div>
+          <div class="pattern-item"><span class="tick">✓</span><span class="pt">Anxiety occurred before starting</span></div>
+          <div class="pattern-item"><span class="tick">✓</span><span class="pt">Positive outcomes were more common than expected</span></div>
+        </div>
+        <div class="pattern-bar"><i></i></div>
+        <div class="pattern-cap">Pattern confidence · 80% across recent entries</div>
+      </div>
+
+      <!-- Card 4: Reflection question -->
+      <div class="icard question" style="animation-delay:.2s">
+        <div class="ihead">
+          <div class="inum">🤔</div>
+          <div><div class="istep">Reflection Question</div><div class="ititle">Think About This</div></div>
+        </div>
+        <div class="qmark">“</div>
+        <p>What would change if you <mark>trusted your preparation</mark> before the situation begins — instead of waiting for proof during the experience?</p>
+      </div>
+
+      <!-- Card 5: Suggested action -->
+      <div class="icard" style="animation-delay:.25s">
+        <div class="ihead">
+          <div class="inum">🎯</div>
+          <div><div class="istep">Suggested Action</div><div class="ititle">Small Action To Try</div></div>
+        </div>
+        <p>Before your next presentation, spend <mark>2 minutes</mark> writing down three reasons you're prepared.</p>
+        <div class="action-benefit">
+          <div class="bi">📉</div>
+          <div><div class="bk">Expected Benefit</div><div class="bv">Reduce anticipatory anxiety</div></div>
+        </div>
+      </div>
+
+      <!-- Growth impact -->
+      <span class="label">Growth Impact</span>
+      <div class="impact">
+        <div class="ih">
+          <div class="ii">📈</div>
+          <div class="it">Growth Impact</div>
+        </div>
+        <div class="impact-grid">
+          <div class="impact-stat"><div class="ie">🧠</div><div class="iv">+4</div><div class="ik">Self Awareness</div></div>
+          <div class="impact-stat"><div class="ie">📈</div><div class="iv">+2</div><div class="ik">Confidence</div></div>
+          <div class="impact-stat impact-score"><div class="ie">✨</div><div class="iv">88</div><div class="ik">Reflection Score</div></div>
+        </div>
+      </div>
+
+      <!-- AI footer -->
+      <div class="ai-footer">
+        <span class="fi">🌱</span>
+        <p><b>Life OS learns from your moments over time.</b> The more you reflect, the more personalized your insights become.</p>
+      </div>
+    </div>
+
+    <!-- Bottom actions -->
+    <div class="action-bar">
+      <button class="btn-primary" id="save">
+        Save Reflection
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </button>
+      <div class="btn-secondary-row">
+        <button class="btn-secondary" id="share">Share Lesson</button>
+        <button class="btn-secondary ghost" id="home">Back To Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function go(url){ setTimeout(() => { window.location.href = url; }, 180); }
+    function tap(el){ el.animate([{ transform: 'scale(0.97)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' }); }
+
+    document.querySelectorAll('.btn-primary, .btn-secondary').forEach(b => b.addEventListener('click', () => tap(b)));
+
+    document.getElementById('save').addEventListener('click', () => { console.log('Reflection saved'); go('04-home.html'); });
+    document.getElementById('home').addEventListener('click', () => go('04-home.html'));
+    document.getElementById('share').addEventListener('click', () => go('11-share.html'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Life OS — Home</title>
+<style>
+  :root {
+    --bg: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #163300;
+    --ink-soft: #3a4d30;
+    --muted: #6b7669;
+    --faint: #9aa394;
+    --line: #e7e9e2;
+    --accent: #9fe870;
+    --accent-strong: #163300;
+    --accent-tint: #eafbe0;
+    --accent-tint-2: #d6f7c4;
+    --shadow: 0 10px 30px rgba(22, 51, 0, 0.07);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 13px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(159, 232, 112, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 0%, rgba(159, 232, 112, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px;
+  }
+
+  /* Device */
+  .device { width: 393px; height: 852px; max-height: calc(100vh - 32px); background: var(--bg); border-radius: 54px; border: 1px solid rgba(22,51,0,0.06); box-shadow: 0 40px 120px rgba(22,51,0,0.18), 0 0 0 11px #eceee7, 0 0 0 12px #dfe2d9; position: relative; overflow: hidden; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; background: #0c1c00; border-radius: 20px; z-index: 50; }
+
+  .statusbar { position: absolute; top: 16px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 34px; font-size: 13px; font-weight: 600; color: var(--ink); z-index: 40; pointer-events: none; }
+  .statusbar .icons { display: flex; gap: 6px; align-items: center; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 11px; }
+  .bars span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .bars span:nth-child(1){ height: 4px; } .bars span:nth-child(2){ height: 6px; }
+  .bars span:nth-child(3){ height: 8px; } .bars span:nth-child(4){ height: 11px; }
+  .batt { width: 22px; height: 11px; border: 1px solid var(--ink); border-radius: 3px; position: relative; opacity: .9; }
+  .batt::after { content:""; position:absolute; top:2px; bottom:2px; left:2px; width: 14px; background: var(--ink); border-radius: 1px; }
+  .batt::before { content:""; position:absolute; right:-3px; top:3px; height:5px; width:2px; background: var(--ink); border-radius: 0 1px 1px 0; }
+
+  .screen { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 58px 20px 112px; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; animation: rise .6s ease both; }
+  .greet .hi { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .greet .date { font-size: 12.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(140deg, #2f6b00, #163300); color: var(--accent); display: grid; place-items: center; font-size: 17px; font-weight: 800; border: 2px solid var(--accent); box-shadow: 0 6px 16px rgba(22,51,0,0.2); position: relative; }
+  .avatar .ring { position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+
+  .card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .section-label { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin: 24px 2px 12px; display: flex; align-items: center; justify-content: space-between; }
+  .section-label .more { color: var(--ink); font-size: 11px; font-weight: 700; }
+
+  /* Daily prompt */
+  .prompt { margin-top: 20px; padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(155deg, #163300, #224d06); color: #eafbe0; box-shadow: 0 18px 40px rgba(22,51,0,0.28); position: relative; overflow: hidden; animation: rise .6s .05s ease both; }
+  .prompt::after { content: ""; position: absolute; top: -40px; right: -30px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(159,232,112,0.4), transparent 65%); }
+  .prompt .ptop { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+  .prompt .ptitle { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #9ec77f; }
+  .ai-badge { font-size: 10px; font-weight: 800; color: var(--ink); background: var(--accent); padding: 4px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+  .ai-badge .s { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+  .prompt .ptext { font-size: 19px; line-height: 1.4; font-weight: 700; color: #fff; margin-top: 14px; position: relative; z-index: 1; letter-spacing: -0.01em; }
+  .prompt .pcta { margin-top: 18px; display: inline-flex; align-items: center; gap: 7px; background: var(--accent); color: var(--ink); font-size: 13.5px; font-weight: 800; padding: 11px 16px; border-radius: 12px; cursor: pointer; position: relative; z-index: 1; transition: transform .15s ease; }
+  .prompt .pcta:active { transform: scale(0.96); }
+
+  /* Quick capture */
+  .capture { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 11px; animation: rise .6s .1s ease both; }
+  .cap { padding: 18px 10px; border-radius: var(--radius-md); background: var(--surface); border: 1.5px solid var(--line); text-align: center; cursor: pointer; box-shadow: 0 2px 8px rgba(22,51,0,0.03); transition: transform .18s ease, box-shadow .25s ease, border-color .2s ease; }
+  .cap:active { transform: scale(0.95); }
+  .cap:hover { border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(159,232,112,0.4), 0 8px 18px rgba(22,51,0,0.08); }
+  .cap .ci { width: 46px; height: 46px; margin: 0 auto; border-radius: 14px; display: grid; place-items: center; font-size: 21px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); }
+  .cap .cl { font-size: 12px; font-weight: 750; margin-top: 10px; }
+
+  /* Growth snapshot */
+  .snap { padding: 18px; animation: rise .6s .12s ease both; }
+  .snap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .metric { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; }
+  .metric .mh { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .metric .mv { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; color: var(--ink); }
+  .metric .mv small { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .metric.feat { background: linear-gradient(155deg, #eafbe0, #d6f7c4); border-color: var(--accent-tint-2); }
+  .bar { height: 6px; border-radius: 999px; background: rgba(22,51,0,0.1); margin-top: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f6b00, var(--accent)); width: 82%; animation: grow82 1s .3s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow82 { from { width: 0; } to { width: 82%; } }
+
+  /* Insight cards */
+  .insight { padding: 20px; margin-bottom: 12px; animation: rise .6s .15s ease both; }
+  .insight .ih { display: flex; align-items: center; justify-content: space-between; }
+  .insight .it { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .insight .it .dot { width: 26px; height: 26px; border-radius: 9px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); display: grid; place-items: center; font-size: 14px; }
+  .insight .quote { font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); font-weight: 550; margin: 12px 0 14px; }
+  .insight .ifoot { display: flex; align-items: center; justify-content: space-between; }
+  .insight .gen { font-size: 11px; color: var(--faint); font-weight: 600; }
+  .ibtn { font-size: 12.5px; font-weight: 800; color: var(--ink); background: var(--accent); padding: 9px 14px; border-radius: 11px; cursor: pointer; border: none; font-family: inherit; transition: transform .15s ease, filter .2s ease; display: inline-flex; align-items: center; gap: 6px; }
+  .ibtn:active { transform: scale(0.95); }
+  .ibtn.ghost { background: var(--bg); border: 1px solid var(--line); }
+
+  /* Growth focus */
+  .focus { padding: 18px; animation: rise .6s .18s ease both; }
+  .focus-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .focus-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .focus-row .fi { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-tint); border: 1px solid var(--accent-tint-2); display: grid; place-items: center; font-size: 18px; flex: 0 0 38px; }
+  .focus-row .fmid { flex: 1; }
+  .focus-row .fname { font-size: 13.5px; font-weight: 750; display: flex; justify-content: space-between; }
+  .focus-row .fname span { color: var(--muted); font-weight: 700; font-size: 12px; }
+  .focus-row .fbar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 7px; overflow: hidden; }
+  .focus-row .fbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f6b00, var(--accent)); }
+
+  /* Activity timeline */
+  .timeline { padding: 20px; animation: rise .6s .2s ease both; }
+  .tl-item { display: flex; gap: 13px; position: relative; padding-bottom: 18px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-rail { position: relative; flex: 0 0 12px; display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--accent-strong); margin-top: 3px; z-index: 1; }
+  .tl-item:not(:last-child) .tl-rail::after { content: ""; position: absolute; top: 14px; bottom: -6px; width: 2px; background: var(--line); }
+  .tl-body .tlk { font-size: 11px; color: var(--faint); font-weight: 700; }
+  .tl-body .tlv { font-size: 13.5px; font-weight: 650; margin-top: 2px; }
+  .tl-body .tlv b { color: var(--ink); }
+
+  .full-btn { width: 100%; margin-top: 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 13px; border-radius: 13px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+  .full-btn:hover { border-color: var(--accent-strong); background: #fff; }
+
+  /* Bottom nav */
+  .nav { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 36px); background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: 0 14px 36px rgba(22,51,0,0.16); display: flex; justify-content: space-around; align-items: center; padding: 9px 8px; z-index: 30; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; cursor: pointer; color: var(--faint); transition: color .2s ease; }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item .nl { font-size: 9.5px; font-weight: 700; }
+  .nav-item.active { color: var(--ink); }
+  .nav-item.fab { flex: 0 0 auto; }
+  .nav-item.fab .fab-btn { width: 50px; height: 50px; border-radius: 17px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(159,232,112,0.6); margin-top: -22px; transition: transform .15s ease; }
+  .nav-item.fab .fab-btn:active { transform: scale(0.92); }
+  .nav-item.fab .nl { color: var(--ink); margin-top: 2px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 420px) {
+    body { padding: 0; }
+    .device { width: 100vw; height: 100vh; max-height: none; border-radius: 0; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="island"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <span class="bars"><span></span><span></span><span></span><span></span></span>
+        <span style="font-size:11px;">5G</span>
+        <span class="batt"></span>
+      </span>
+    </div>
+
+    <div class="screen">
+      <!-- Header -->
+      <div class="header">
+        <div class="greet">
+          <div class="hi">Good Morning, Ahmed 👋</div>
+          <div class="date">Wednesday, June 24</div>
+        </div>
+        <div class="avatar">A<span class="ring"></span></div>
+      </div>
+
+      <!-- Daily prompt -->
+      <div class="prompt">
+        <div class="ptop">
+          <span class="ptitle">Today's Reflection Prompt</span>
+          <span class="ai-badge"><span class="s"></span> AI Generated</span>
+        </div>
+        <p class="ptext">"What challenged you today, and what did it teach you?"</p>
+        <div class="pcta">Reflect now
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+
+      <!-- Quick capture -->
+      <div class="section-label"><span>Capture a Moment</span></div>
+      <div class="capture">
+        <div class="cap"><div class="ci">📝</div><div class="cl">Text Moment</div></div>
+        <div class="cap"><div class="ci">🎤</div><div class="cl">Voice Note</div></div>
+        <div class="cap"><div class="ci">📷</div><div class="cl">Photo Moment</div></div>
+      </div>
+
+      <!-- Growth snapshot -->
+      <div class="section-label"><span>Your Growth Journey</span></div>
+      <div class="card snap">
+        <div class="snap-grid">
+          <div class="metric"><div class="mh">🔥 Current Streak</div><div class="mv">14 <small>days</small></div></div>
+          <div class="metric"><div class="mh">📝 Moments Captured</div><div class="mv">128</div></div>
+          <div class="metric"><div class="mh">🧠 Insights Generated</div><div class="mv">67</div></div>
+          <div class="metric feat"><div class="mh">📈 Weekly Growth</div><div class="mv">82<small>%</small></div><div class="bar"><i></i></div></div>
+        </div>
+      </div>
+
+      <!-- Latest insight -->
+      <div class="section-label"><span>Latest Insight</span></div>
+      <div class="card insight">
+        <div class="ih">
+          <span class="it"><span class="dot">🧠</span> Reflection</span>
+          <span class="ai-badge" style="color:#fff;background:#163300;"><span class="s" style="background:#9fe870;"></span> AI</span>
+        </div>
+        <p class="quote">"You tend to feel most productive on days when you begin with a clear morning plan."</p>
+        <div class="ifoot">
+          <span class="gen">Generated 2 hours ago</span>
+          <button class="ibtn">View Reflection</button>
+        </div>
+      </div>
+
+      <!-- Weekly pattern -->
+      <div class="section-label"><span>Weekly Pattern Detected</span></div>
+      <div class="card insight">
+        <div class="ih">
+          <span class="it"><span class="dot">📊</span> Pattern</span>
+          <span class="ai-badge"><span class="s"></span> AI Insight</span>
+        </div>
+        <p class="quote">"Entries related to fitness consistently correlate with positive mood scores."</p>
+        <div class="ifoot">
+          <span class="gen">Based on the last 7 days</span>
+          <button class="ibtn">Explore Insights</button>
+        </div>
+      </div>
+
+      <!-- Growth focus -->
+      <div class="section-label"><span>Growth Focus</span><span class="more">Edit</span></div>
+      <div class="card focus">
+        <div class="focus-row"><div class="fi">🧠</div><div class="fmid"><div class="fname">Mindset <span>78%</span></div><div class="fbar"><i style="width:78%"></i></div></div></div>
+        <div class="focus-row"><div class="fi">💪</div><div class="fmid"><div class="fname">Fitness <span>64%</span></div><div class="fbar"><i style="width:64%"></i></div></div></div>
+        <div class="focus-row"><div class="fi">🚀</div><div class="fmid"><div class="fname">Business <span>52%</span></div><div class="fbar"><i style="width:52%"></i></div></div></div>
+        <div class="focus-row"><div class="fi">📚</div><div class="fmid"><div class="fname">Learning <span>71%</span></div><div class="fbar"><i style="width:71%"></i></div></div></div>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="section-label"><span>Recent Activity</span></div>
+      <div class="card timeline">
+        <div class="tl-item">
+          <div class="tl-rail"><div class="tl-dot"></div></div>
+          <div class="tl-body"><div class="tlk">Today</div><div class="tlv">Captured: <b>"Team Meeting Reflection"</b></div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-rail"><div class="tl-dot"></div></div>
+          <div class="tl-body"><div class="tlk">Yesterday</div><div class="tlv"><b>AI Reflection</b> Generated</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-rail"><div class="tl-dot"></div></div>
+          <div class="tl-body"><div class="tlk">2 Days Ago</div><div class="tlv">Shared <b>Lesson Learned</b></div></div>
+        </div>
+        <button class="full-btn">View Full Timeline</button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="nav">
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span class="nl">Home</span>
+      </div>
+      <div class="nav-item" data-go="07-timeline.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 012-2h11l3 3v12.5a1.5 1.5 0 01-1.5 1.5h-12A1.5 1.5 0 014 19.5z"/><path d="M8 8h6M8 12h8"/></svg>
+        <span class="nl">Timeline</span>
+      </div>
+      <div class="nav-item fab" data-go="05-capture.html">
+        <div class="fab-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#163300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <span class="nl">Capture</span>
+      </div>
+      <div class="nav-item" data-go="10-feed.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 000 18M12 3a14 14 0 010 18"/></svg>
+        <span class="nl">Feed</span>
+      </div>
+      <div class="nav-item" data-go="08-profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span class="nl">Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function go(url){ setTimeout(() => { window.location.href = url; }, 160); }
+
+    // Tap feedback for interactive elements
+    document.querySelectorAll('.cap, .ibtn, .pcta, .nav-item, .full-btn').forEach(el => {
+      el.addEventListener('click', () => {
+        el.animate([{ transform: 'scale(0.96)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
+      });
+    });
+
+    // Quick-capture cards + daily prompt -> Capture screen
+    document.querySelectorAll('.cap').forEach(c => c.addEventListener('click', () => go('05-capture.html')));
+    document.querySelector('.pcta').addEventListener('click', () => go('05-capture.html'));
+
+    // Insight buttons + view full timeline
+    document.querySelectorAll('.ibtn').forEach(b => {
+      const t = b.textContent.trim();
+      b.addEventListener('click', () => go(t === 'View Reflection' ? '06-reflection.html' : '09-weekly-report.html'));
+    });
+    document.querySelector('.full-btn').addEventListener('click', () => go('07-timeline.html'));
+
+    // Capture FAB -> Capture screen
+    document.querySelector('.nav-item.fab').addEventListener('click', () => go('05-capture.html'));
+
+    // Bottom nav: linked screens navigate, others just toggle active
+    document.querySelectorAll('.nav-item[data-go]').forEach(item => {
+      item.addEventListener('click', () => go(item.dataset.go));
+    });
+    document.querySelectorAll('.nav-item:not(.fab):not([data-go])').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
